@@ -1,0 +1,2 @@
+# Keep the immutable bundle byte-for-byte consistent with its published SHA-256 values.
+references/ai-agent-development-standard-v4.4/** text eol=lf

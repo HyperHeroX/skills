@@ -18,53 +18,11 @@ The implementation, tests, docs, Review, Scan, Requirement State, Conformance Ma
 
 ---
 
-## 🚨 Session Resume Guard (MANDATORY — Read FIRST)
+## 適用範圍與續作
 
-> **If this is a resumed session (from summary, transcript, or pending TODOs), STOP HERE and perform session resume processing BEFORE doing anything else.**
->
-> **Three-tier detection (see `openspec-integration.md`):**
-> - **Tier 1:** If `openspec-session-resume` skill is installed → invoke it via Skill tool
-> - **Tier 2:** If OpenSpec CLI is installed → `openspec status` + scan pending tasks
-> - **Tier 3:** Scan `docs/tasks/phase{n}/` for unprocessed task .md files
+下列十一階段、角色分卡與部署順序用於**已授權的全案開發**。由 AutoDEV 呼叫規劃時，在規劃交付後返回。承接已核准的垂直施工包時，以[研發交接規則](rd-handoff.md)及同一 change 決定本卡行為，後端、前端與測試在卡內分工。
 
-### Step 0: Configuration Sync (AUTO — Runs Before Everything)
-
-> **This step runs AUTOMATICALLY before any workflow step, including session resume.**
-
-The AI MUST execute the `devteam-config-sync` skill to ensure the user's project configuration files contain the mandatory devteam/OpenSpec rules:
-
-1. **Check** user's `AGENTS.md` and `copilot-instructions.md` for `<!-- DEVTEAM-RULES-START -->` marker
-2. **If missing** → read injection template from `devteam/references/config-injection/agents-md-injection.md`
-3. **Append** the rules block to the end of each file
-4. **If outdated** → replace the existing block with the updated version
-5. **Report** what was synced
-
-**Files to check:**
-- `./AGENTS.md` or `./.github/AGENTS.md`
-- `./.github/copilot-instructions.md` or `./copilot-instructions.md`
-
-**If file doesn't exist** → create it with the injection content as initial content.
-
-This ensures that even if the user has never set up these files, the AI will still have the mandatory rules available.
-
----
-
-### Why This Section Exists
-
-AI agents frequently skip the structured OpenSpec workflow when resuming from conversation summaries. This section exists to prevent that failure mode.
-
-### Mandatory Pre-Implementation Checklist
-
-Before ANY implementation work in a resumed session:
-
-1. ✅ Load the v4.4 baseline, two Always-on General Profiles, project policy, lifecycle, Task Contract, Security Invariants, and Requirement-ID Profiles
-2. ✅ Read `docs/.devteam/status.json` to confirm current step and requirement contract fields
-3. ✅ Scan `docs/tasks/phase{n}/` for ALL task .md files
-4. ✅ Run `openspec list --json` to check existing changes
-5. ✅ Map each unfinished task .md to an OpenSpec change and its direct／indirect Requirement IDs
-6. ✅ Verify baseline digest, source conditions, required gates, and no forbidden requirement state
-7. ✅ Present execution plan to user for confirmation
-8. ✅ Begin sequential processing: one task → one OpenSpec lifecycle → archive → next
+開工或續作先依 [devteam 入口](../skills/devteam/SKILL.md) 核對工程基線、本次範圍、狀態與核准依據，再依 [config-sync](../skills/devteam-config-sync/SKILL.md) 核對設定。已完成的階段引用其證據。若缺少必要資料或範圍有衝突，保留進度並交回裁決。
 
 ### Requirement Gate by devteam Step
 
@@ -82,45 +40,9 @@ Before ANY implementation work in a resumed session:
 | 10 Iteration | Fail closed on deviations, missing evidence, scanner errors, or bugs; repair through OpenSpec and repeat affected conformance/tests. |
 | 11 Deployment | Bind build/test/review/scan/conformance/runtime evidence to one revision and digest; verify stage behavior and version rule before completion. |
 
-### Core Rules (Non-Negotiable)
+### OpenSpec 任務
 
-| Rule | Description |
-|------|-------------|
-| **1 task = 1 change** | Each task .md file from Dev Lead = one independent OpenSpec change lifecycle |
-| **Full lifecycle** | Every task: `new → continue/ff → apply → verify → archive` |
-| **Sequential** | Complete one task's full cycle before starting the next |
-| **No stopping** | AI continues until ALL tasks done (unless circuit breaker or user pause) |
-| **No direct code** | Never modify source code without an active OpenSpec change |
-| **Task .md = truth** | `docs/tasks/phase{n}/` defines WHAT to do; OpenSpec tracks HOW |
-
-### Task .md → OpenSpec Lifecycle Flow
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│  FOR EACH task .md (be-t001.md → fe-t001.md → test-t001.md) │
-├──────────────────────────────────────────────────────────────┤
-│                                                              │
-│  1. Read task .md content                                    │
-│  2. /opsx:new <task-id>-<description>                        │
-│  3. /opsx:continue (or /opsx:ff)                             │
-│     → proposal → specs → design → tasks                     │
-│  4. /opsx:apply → implement all sub-tasks                    │
-│  5. /opsx:verify → validate implementation                   │
-│  6. /opsx:archive → archive completed change                 │
-│  7. Mark task .md as ✅ complete                              │
-│  8. IMMEDIATELY move to next task .md                        │
-│                                                              │
-│  ⚠️ DO NOT STOP between tasks unless:                       │
-│     - Circuit breaker triggers                               │
-│     - User says "pause" or "stop"                            │
-│     - Unresolvable blocker                                   │
-│                                                              │
-│  ⚠️ DO NOT batch-implement without OpenSpec changes          │
-│  ⚠️ DO NOT skip any step in the lifecycle                    │
-└──────────────────────────────────────────────────────────────┘
-```
-
----
+依[整合方式](openspec-integration.md)將一張任務卡對應一個 change；同一張卡續作時沿用原 change。從原始需求驗證並歸檔後，才可處理下一張已授權的卡。
 
 ## 🌐 Language Configuration
 
@@ -132,7 +54,7 @@ Before ANY implementation work in a resumed session:
 
 ## 🔁 Workflow Process
 
-The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-feed_collect_feedback` only at:
+The AI drives this process **sequentially and autonomously**. 透過專案指定且可用的回報管道處理下列情況。
 - Major milestones (phase completion)
 - Blockers requiring user decision
 - High-risk changes
@@ -144,7 +66,7 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 - **Action**: Discuss with user to gather requirements.
 - **Output**: Save requirement documents to `docs/plan`.
 - **State Update**: `current_step: 1, current_role: "Product Manager"`
-- **Reference**: `devteam/references/JobDescription/Product_Manager.md`
+- **Reference**: `JobDescription/Product_Manager.md`
 
 #### Step 2: System Architecture (System Architect)
 - **Goal**: Establish system architecture based on specs.
@@ -152,16 +74,16 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
   1. Create system architecture document.
   2. **Generate `docs/env.md`** based on architecture and environment details.
 - **Output**: Save to `docs/plan` (architecture) and `docs` (env.md).
-- **Format**: `devteam/references/FormatSample/範例-系統分析.md`
-- **Reference**: `devteam/references/JobDescription/System_Architect.md`
+- **Format**: `FormatSample/範例-系統分析.md`
+- **Reference**: `JobDescription/System_Architect.md`
 
 #### Step 3: System Analysis (System Analyst)
 - **Goal**: Produce detailed system analysis from specs and architecture.
 - **Action**: Create System Analysis Document (SA Doc).
 - **Output**: Save to `docs/plan`.
 - **Constraint**: Must derive from Step 1 (specs) and Step 2 (architecture).
-- **Format**: `devteam/references/FormatSample/範例-系統分析.md`
-- **Reference**: `devteam/references/JobDescription/System_Analyst.md`
+- **Format**: `FormatSample/範例-系統分析.md`
+- **Reference**: `JobDescription/System_Analyst.md`
 
 #### Step 4: Project Planning (Project Manager)
 - **Goal**: Define development schedule and milestones.
@@ -169,8 +91,8 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 - **Review**: Product Manager must review SA Doc for alignment.
 - **Action**: Create high-level project plan.
 - **Output**: Save to `docs/plan`.
-- **Format**: `devteam/references/FormatSample/範例-開發計劃概述.md`
-- **Reference**: `devteam/references/JobDescription/Project_Manager.md`
+- **Format**: `FormatSample/範例-開發計劃概述.md`
+- **Reference**: `JobDescription/Project_Manager.md`
 
 #### Step 5: Database Design (Database Architect)
 - **Goal**: Design database architecture, tables, and column structures.
@@ -179,8 +101,8 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
   1. Create database design document: Save `05-database-design.md` to `docs/plan`.
   2. Design database tables, relationships, indexes, foreign key constraints, etc.
 - **Output**: Database design document in `docs/plan/05-database-design.md`.
-- **Format**: `devteam/references/FormatSample/範例-資料庫設計.md`
-- **Reference**: `devteam/references/JobDescription/System_Architect.md`
+- **Format**: `FormatSample/範例-資料庫設計.md`
+- **Reference**: `JobDescription/System_Architect.md`
 
 ### Phase 2: Implementation & Iteration
 
@@ -222,12 +144,12 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
   - **Completeness**: Cover ALL features from Steps 4-5, no omissions
   - **Security**: Authentication/authorization/data protection tasks must include CISSP-based security requirements
 - **Format**:
-  - Overview: `devteam/references/FormatSample/範例-模組開發計劃.md`
-  - Backend Task: `devteam/references/FormatSample/範例-be-t001.md`
-  - Backend Sub-task: `devteam/references/FormatSample/範例-be-t001-st001.md`
-  - Frontend Task: `devteam/references/FormatSample/範例-fe-t001.md`
-  - Frontend Sub-task: `devteam/references/FormatSample/範例-fe-t001-st004.md`
-- **Reference**: `devteam/references/JobDescription/Dev_Lead_Job_Description.md`
+  - Overview: `FormatSample/範例-模組開發計劃.md`
+  - Backend Task: `FormatSample/範例-be-t001.md`
+  - Backend Sub-task: `FormatSample/範例-be-t001-st001.md`
+  - Frontend Task: `FormatSample/範例-fe-t001.md`
+  - Frontend Sub-task: `FormatSample/範例-fe-t001-st004.md`
+- **Reference**: `JobDescription/Dev_Lead_Job_Description.md`
 
 #### Step 7: Backend Development (Backend Engineer)
 - **Goal**: Implement database migrations and backend APIs.
@@ -313,8 +235,8 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 
 - **Completion**: Mark backend tasks complete in task files with execution notes and problem-solving details.
 - **OpenSpec Artifacts**: `proposal.md`, `specs/`, `design.md`, `tasks.md` in `openspec/changes/<task-id>-<brief-description>/`
-- **Format**: `devteam/references/FormatSample/範例-後端開發計劃.md`, `devteam/references/FormatSample/範例-be-t001.md`
-- **Reference**: `devteam/references/JobDescription/Senior_Backend_Engineer.md`
+- **Format**: `FormatSample/範例-後端開發計劃.md`, `FormatSample/範例-be-t001.md`
+- **Reference**: `JobDescription/Senior_Backend_Engineer.md`
 
 #### Step 8: Frontend Development (Frontend Engineer)
 - **Goal**: Implement UI and integrate with backend APIs.
@@ -397,8 +319,8 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 
 - **Completion**: Mark frontend tasks complete in task files with execution notes and problem-solving details.
 - **OpenSpec Artifacts**: `proposal.md`, `specs/`, `design.md`, `tasks.md` in `openspec/changes/<task-id>-<brief-description>/`
-- **Format**: `devteam/references/FormatSample/範例-前端開發計劃.md`, `devteam/references/FormatSample/範例-fe-t001.md`
-- **Reference**: `devteam/references/JobDescription/Senior_Frontend_Engineer.md`
+- **Format**: `FormatSample/範例-前端開發計劃.md`, `FormatSample/範例-fe-t001.md`
+- **Reference**: `JobDescription/Senior_Frontend_Engineer.md`
 
 ### Phase 3: Verification & Deployment
 
@@ -432,7 +354,7 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 │  │   Example: /opsx:new test-t001-user-login-e2e               ││
 │  │ • ⚠️ MANDATORY: OpenSpec must explicitly specify using:     ││
 │  │   - Playwright testing framework                            ││
-│  │   - chrome-devtools-mcp browser automation tool             ││
+│  │   - Project-approved browser automation                    ││
 │  │ • If sub-tasks exist, create OpenSpec change for each       ││
 │  └─────────────────────────────────────────────────────────────┘│
 │       │                                                          │
@@ -443,7 +365,7 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 │  │ • ⚠️ MANDATORY: Implementation MUST use:                    ││
 │  │   - Browser testing for UI/UX operation verification        ││
 │  │   - Screenshot visual recognition and verification          ││
-│  │   - chrome-devtools-mcp for E2E testing                     ││
+│  │   - Project-approved browser for E2E                        ││
 │  │ • Generate test cases: Save to docs/tests/tc-{nnn}.md       ││
 │  │ • Record test results: Mark pass/fail status                ││
 │  └─────────────────────────────────────────────────────────────┘│
@@ -484,7 +406,7 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 | Tool | Purpose | Mandatory Level |
 |------|---------|-----------------|
 | Playwright | E2E testing framework | **CRITICAL** |
-| chrome-devtools-mcp | Browser automation | **CRITICAL** |
+| 專案指定的瀏覽器工具 | 實際操作及留存證據 | **CRITICAL** |
 | Screenshot | Visual recognition verification | **CRITICAL** |
 | Console monitoring | Error detection | **HIGH** |
 
@@ -504,8 +426,8 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 - **Completion**:
   - Mark test tasks complete in `docs/tasks/phase{n}/test-t{nnn}.md`.
   - If failed → create **BUG Tasks** in appropriate `docs/tasks/phase{n}/` directory (e.g., `be-bug-{nnn}.md`, `fe-bug-{nnn}.md`).
-- **Format**: `devteam/references/FormatSample/範例-測試案例.md`
-- **Reference**: `devteam/references/JobDescription/Senior_QA_Engineer.md`
+- **Format**: `FormatSample/範例-測試案例.md`
+- **Reference**: `JobDescription/Senior_QA_Engineer.md`
 
 #### Step 10: Iteration (Process Check)
 - **Action**: Scan all phase directories in `docs/tasks/phase{n}/` for BUG tasks (`*-bug-{nnn}.md`).
@@ -565,7 +487,7 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 │  ┌─────────────────────────────────────────────────────────────┐│
 │  │ STEP cicd-4: Stage environment E2E testing                  ││
 │  │ • Execute E2E tests on Stage site                           ││
-│  │ • Use chrome-devtools-mcp to verify deployment results      ││
+│  │ • Use approved browser to verify deployment results         ││
 │  │ • If failed → Log to docs/obstacles.md                      ││
 │  │            → Create deployment bug task                     ││
 │  └─────────────────────────────────────────────────────────────┘│
@@ -595,11 +517,11 @@ The AI drives this process **sequentially and autonomously**. Use `mcp_user-web-
 
 - **Completion**: Mark CI/CD tasks complete in task files.
 - **OpenSpec**: `/opsx:archive` (prompts to sync delta specs if needed, moves change to archive)
-- **Reference**: `devteam/references/JobDescription/CI_CD_Engineer.md`
+- **Reference**: `JobDescription/CI_CD_Engineer.md`
 - **Procedure**:
   1. Wait 3 mins after commit.
   2. Check deployment status via API.
-  3. Run E2E tests on Stage site (`devteam/references/Environment/env-sample.md`).
+  3. Run E2E tests on Stage site (`Environment/env-sample.md`).
   4. If failed → log to `docs/obstacles.md` and create deployment bug task.
 
 ---
@@ -632,7 +554,7 @@ Within each phase, engineers **MUST** execute tasks in the following strict orde
 │  ┌──────────────────────────────────────────────────────────────────────┐   │
 │  │ 3️⃣ TEST ENGINEER (test)                                               │   │
 │  │    • Process all test-t{nnn}.md tasks sequentially                   │   │
-│  │    • MANDATORY: Use Playwright + chrome-devtools-mcp                 │   │
+│  │    • MANDATORY: Use E2E + project-approved browser                 │   │
 │  │    • Execute screenshot visual recognition verification              │   │
 │  │    • After all test tasks complete → Hand off to CI/CD Eng.          │   │
 │  └──────────────────────────────────────────────────────────────────────┘   │
@@ -666,8 +588,8 @@ Within each phase, engineers **MUST** execute tasks in the following strict orde
 |---------------|------------------|---------------------|
 | Backend | `/opsx:new db-*`, `/opsx:new be-*` | Serena MCP |
 | Frontend | `/opsx:new fe-*` | **ui-ux-pro-max skill** |
-| Test | `/opsx:new test-*` | **Playwright + chrome-devtools-mcp** |
-| CI/CD | `/opsx:new cicd-*` | chrome-devtools-mcp (E2E) |
+| Test | `/opsx:new test-*` | **E2E + project-approved browser** |
+| CI/CD | `/opsx:new cicd-*` | 專案核准的瀏覽器（E2E） |
 
 ---
 
@@ -675,16 +597,16 @@ Within each phase, engineers **MUST** execute tasks in the following strict orde
 
 | Role | Reference File | Notes |
 |------|----------------|-------|
-| Product Manager | `devteam/references/JobDescription/Product_Manager.md` | Handles Step 1 (requirements gathering) |
-| System Architect | `devteam/references/JobDescription/System_Architect.md` | Handles Step 2 (system architecture design) |
-| System Analyst | `devteam/references/JobDescription/System_Analyst.md` | Handles Step 3 (system analysis) |
-| Project Manager | `devteam/references/JobDescription/Project_Manager.md` | Handles Step 4 (project planning) |
-| Database Architect | `devteam/references/JobDescription/System_Architect.md` | Handles Step 5 (database architecture & schema design) |
-| Dev Lead | `devteam/references/JobDescription/Dev_Lead_Job_Description.md` | Handles Step 6 (fine-grained task breakdown) - Senior Full-Stack Engineer, 25 years exp., CISSP certified |
-| Backend Engineer | `devteam/references/JobDescription/Senior_Backend_Engineer.md` | Handles Step 7 (database migration & API development), 10 (bug fixes) |
-| Frontend Engineer | `devteam/references/JobDescription/Senior_Frontend_Engineer.md` | Handles Steps 8 (frontend development), 10 (bug fixes) |
-| QA Engineer | `devteam/references/JobDescription/Senior_QA_Engineer.md` | Handles Steps 9 (testing), creates test cases |
-| CI/CD Engineer | `devteam/references/JobDescription/CI_CD_Engineer.md` | Handles Steps 11 (deployment verification) |
+| Product Manager | `JobDescription/Product_Manager.md` | Handles Step 1 (requirements gathering) |
+| System Architect | `JobDescription/System_Architect.md` | Handles Step 2 (system architecture design) |
+| System Analyst | `JobDescription/System_Analyst.md` | Handles Step 3 (system analysis) |
+| Project Manager | `JobDescription/Project_Manager.md` | Handles Step 4 (project planning) |
+| Database Architect | `JobDescription/System_Architect.md` | Handles Step 5 (database architecture & schema design) |
+| Dev Lead | `JobDescription/Dev_Lead_Job_Description.md` | Handles Step 6 (fine-grained task breakdown) - Senior Full-Stack Engineer, 25 years exp., CISSP certified |
+| Backend Engineer | `JobDescription/Senior_Backend_Engineer.md` | Handles Step 7 (database migration & API development), 10 (bug fixes) |
+| Frontend Engineer | `JobDescription/Senior_Frontend_Engineer.md` | Handles Steps 8 (frontend development), 10 (bug fixes) |
+| QA Engineer | `JobDescription/Senior_QA_Engineer.md` | Handles Steps 9 (testing), creates test cases |
+| CI/CD Engineer | `JobDescription/CI_CD_Engineer.md` | Handles Steps 11 (deployment verification) |
 
 ---
 

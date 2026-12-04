@@ -1,6 +1,6 @@
 # 規劃階段詳細指南
 
-> **強制要求**: 所有開發任務必須使用 devteam skill 進行規劃
+> 本指南適用於新需求的規劃與拆解。若已有核准的研發施工包，依[研發交接規則](rd-handoff.md)核對原有成果，維持原卡與驗收條件。下方範例須依專案及已授權範圍選用。
 
 ---
 
@@ -183,7 +183,7 @@ task(
 ## 技術架構
 ### 前端
 - **框架**: [React/Vue/Angular/Svelte]
-- **UI 庫**: [Material-UI/Ant Design/Element Plus]
+- **UI 庫**: [專案核准的 UI 元件庫與版本]
 - **狀態管理**: [Redux/Vuex/Zustand/Pinia]
 - **樣式方案**: [CSS Modules/Tailwind/Styled Components]
 

@@ -63,8 +63,8 @@
   "exit_signal_rules": {
     "rule_1": "exit_signal=true requires BOTH completion_indicators >= 2 AND explicit EXIT_SIGNAL",
     "rule_2": "High confidence alone does NOT trigger exit if EXIT_SIGNAL=false",
-    "rule_3": "Blocked status prevents exit regardless of other signals",
-    "rule_4": "User 'continue' command overrides exit signals",
+    "rule_3": "BLOCKED 結束當次迴圈，保留工作進度。全案 exit_signal 維持 false。",
+    "rule_4": "續作先核對保存的範圍、版本及阻塞原因。已完成範圍不會因一般續作指令自動擴大。",
     "rule_5": "Requirement Conformance and revision/baseline-digest consistency are required before exit"
   }
 }

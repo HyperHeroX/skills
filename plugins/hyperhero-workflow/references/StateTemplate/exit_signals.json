@@ -35,8 +35,8 @@
   
   "notes": {
     "exit_rule": "Exit requires completion_indicators >= 2, explicit exit_signal == true, all required gates including Requirement Conformance, and consistent revision/digest evidence",
-    "test_saturation": "Exit if test_only_loops array length >= 3 consecutive loops",
-    "completion_signals": "Exit if done_signals array length >= 2",
+    "test_saturation": "連續三輪只有測試時檢查進展與阻塞原因。全案完成仍須滿足 exit_rule。",
+    "completion_signals": "兩次完成訊號可觸發證據核對。達成全部 exit_conditions 後才能宣告全案完成。",
     "rolling_window": "Arrays maintain last 5 entries only (rolling window)"
   }
 }
