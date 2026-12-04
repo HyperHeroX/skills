@@ -105,6 +105,8 @@ Use the following routing when planning and reviewing. The detailed normative wo
 
 ## Binding to devteam
 
+研發案依[施工包交接規則](rd-handoff.md)將本案核准版本、卡號與業務條件加入既有 change。步驟 1–6 可引用並核對已核准的同版成果。工程基線雜湊、專案研發版本及程式候選版本各有用途。由 AutoDEV 呼叫規劃時，完成核對後交還同一張卡。
+
 `devteam` must use this contract as a pre-step before its existing configuration-sync step and bind each 11-step output to requirements:
 
 1. Requirement Gathering: register all 57 requirements, source conditions, Requirement IDs in scope, and acceptance evidence.

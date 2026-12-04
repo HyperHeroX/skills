@@ -80,6 +80,31 @@ for (const [plugin, script, stateName] of plugins) {
       assert.equal(readFileSync(stateFile, 'utf8'), original);
     });
 
+    if (plugin === 'hyperhero-workflow') {
+      for (const status of ['BLOCKED', 'PAUSED', 'SCOPE_COMPLETE']) {
+        await t.test('ends the current loop on ' + status + ' without completing the project', () => {
+          const original = writeState({ promise: '"PROJECT_DONE"' });
+          const message = [
+            '---devteam_STATUS---', 'STATUS: ' + status, 'EXIT_SIGNAL: false', '---END_devteam_STATUS---',
+          ].join('\r\n');
+          assert.equal(runHook({ session_id: 'other-session', last_assistant_message: message }), null);
+          assert.equal(readFileSync(stateFile, 'utf8'), original);
+          const result = runHook({ last_assistant_message: message });
+          assert.ok(result?.systemMessage.includes(status));
+          assert.equal(result.decision, undefined);
+          assert.equal(existsSync(stateFile), false);
+        });
+      }
+
+      await t.test('continues on a quoted example or a nonterminal status', () => {
+        const block = '---devteam_STATUS---\nSTATUS: BLOCKED\n---END_devteam_STATUS---';
+        for (const message of ['```text\n' + block + '\n```', block.replace('BLOCKED', 'IN_PROGRESS')]) {
+          writeState();
+          assert.equal(runHook({ last_assistant_message: message }).decision, 'block');
+        }
+      });
+    }
+
     await t.test('returns JSON and removes finished state at the iteration limit', () => {
       writeState({ iteration: 3 });
       assert.match(runHook()?.systemMessage ?? '', /Max iterations/);

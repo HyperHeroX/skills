@@ -1,75 +1,13 @@
 ﻿---
 name: devteam-continue
-description: "Resume an interrupted devteam simulation from saved state"
+description: 核對保存的版本、授權範圍與 OpenSpec change，續作同一個 devteam 任務
 disable-model-invocation: true
 ---
 
-# Continue devteam Simulation
+# 從工作紀錄續作
 
-Resume an interrupted devteam development team simulation.
+先讀 `docs/.devteam/status.json` 與 [devteam 的續作規則](../skills/devteam/SKILL.md)。找不到紀錄時回報現況。已完成的範圍直接回報結果。舊版紀錄以原任務、核准來源與 change 重建必要欄位，保留既有進度。
 
-## Usage
-
-```
-/devteam-continue
-```
-
-## Behavior
-
-1. **📜 AI Agent Standard v4.4 Contract (MANDATORY — Runs First)**
-   - Load `../references/ai-agent-development-standard-v4.4-integration.md`
-   - Read the saved standard version, baseline digest, lifecycle／SSDLC／risk, Requirement IDs, candidate revision, and conformance status
-   - If the contract is missing, the digest differs, or required evidence is unresolved, keep the task `BLOCKED` and do not resume implementation
-
-2. **🛠️ Config Sync (AUTO)**
-   - Execute `devteam-config-sync` skill to ensure user's `AGENTS.md` and `copilot-instructions.md` contain mandatory rules
-   - Check for `<!-- DEVTEAM-RULES-START -->` marker; inject if missing
-   - Read template from `../references/config-injection/agents-md-injection.md`
-
-3. **🚨 Session Resume Guard (MANDATORY — three-tier detection)**
-   - Before resuming ANY implementation, perform session resume processing
-   - **Tier 1:** If `openspec-session-resume` skill is installed → invoke via Skill tool
-   - **Tier 2:** If OpenSpec CLI is installed → run `openspec status` + scan pending tasks manually
-   - **Tier 3:** Scan `docs/tasks/phase{n}/` for unprocessed task .md files and resume accordingly
-   - Maps each task to an OpenSpec change
-   - Ensures no task is implemented without going through the full OpenSpec lifecycle
-   - Core rule: **1 task .md = 1 OpenSpec change** (new → continue → apply → verify → archive)
-   - AI does NOT stop until ALL tasks are completed (auto-continue loop)
-   - Full mechanism: `../references/openspec-integration.md`
-
-4. **Check State**
-   - Read `docs/.devteam/status.json`
-   - If not found → Report: "No devteam state found. Use /devteam to start."
-
-5. **Check Completion**
-   - If `exit_signal == true` → Report: "Previous simulation complete. Use /devteam for new one."
-
-6. **Check Circuit Breaker**
-   - Read `docs/.devteam/circuit_breaker.json`
-   - If `state == "OPEN"` → Reset to "CLOSED" and continue
-   - Report: "Circuit breaker reset. Resuming..."
-
-7. **Resume Execution**
-   - Load `current_step` and `current_role` from status
-   - Announce: "🔄 Resuming Step {N} as {ROLE}"
-   - Continue autonomous execution
-
-## Auto-Continue Protocol
-
-After resuming, the AI follows the standard loop protocol:
-
-```
-📍 CONTINUATION PROTOCOL
-1. Execute current step according to role
-2. Update docs/.devteam/status.json
-3. Check circuit_breaker state
-4. IF step < 11 AND no blocker → AUTO-CONTINUE to next step
-5. IF step = 11 AND tests, reviews, scans, and Requirement Conformance pass → SET exit_signal = true
-```
-
-## Circuit Breaker Reset
-
-If the circuit breaker was OPEN (due to stagnation), this command:
-- Resets `state` to "CLOSED"
-- Clears `consecutive_no_progress` counter
-- Logs the reset in `session_history.md`
+1. 重新核對 v4.4 工程基線及當次授權。研發案依[交接規則](../references/rd-handoff.md)核對固定版本、卡號、change 與原始驗收條件。若核准依據彼此一致而舊 change 誤寫或漏列條件，按原文校正本卡與測試後續作，記錄修正依據。變更原始需求須經核准。
+2. 依 [config-sync](../skills/devteam-config-sync/SKILL.md) 核對設定，再依 [OpenSpec](../references/openspec-integration.md) 找到同一個 change 的下一個未完成項目。
+3. 斷路器開啟時，核對停工原因與使用者的恢復指示。未解的規格衝突仍須核准人裁決。只在原授權範圍內恢復。結束時記錄實際完成的位置與證據。

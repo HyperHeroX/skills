@@ -1,102 +1,41 @@
-﻿# devteam Quick Commands Reference
+﻿# devteam 命令與狀態
 
-## 🔗 Quick Start Commands
+啟動與續作依 [devteam](../skills/devteam/SKILL.md) 決定本次授權範圍。研發案先依[交接規則](rd-handoff.md)核對來源與卡號。
 
-| User Command | AI Action |
-|--------------|-----------|
-| `/devteam <feature>` | Initialize simulation for feature |
-| `/devteam-continue` | Resume from last state (resets CB if OPEN) |
-| `/devteam-reset` | Clear state and start fresh |
-| `status` | Output current devteam_STATUS |
-| `skip to step N` | Jump to step N (with warning) |
-| `pause` | Save state and stop |
-| `reset circuit breaker` | Reset CB to CLOSED, clear counters |
-| `show circuit breaker` | Display current CB state and counters |
-| `debug` | Show all state files content |
+| 指令 | 行為 |
+| --- | --- |
+| `/devteam <任務>` | 開始規劃、單卡或獲授權的全案開發。 |
+| `/devteam-continue` | 核對同一任務、版本、授權與阻塞原因後續作。 |
+| `status`、`debug` | 分別回報進度或診斷，遮罩敏感資料。 |
+| `pause` | 保存進度並暫停。 |
+| `show circuit breaker`、`reset circuit breaker` | 分別檢查或依指示重設斷路器。需求與授權衝突仍須解決。 |
+| `skip to step N` | 核對既有核准產物及必要證據，再定位該階段。 |
+| `/devteam-reset` | 依重設命令處理工作狀態，保留已提交程式碼與專案文件。 |
 
----
+## 狀態輸出
 
-## 🎯 Autonomous Operation Protocol
+保存 `scope_status`。有進展時用 `IN_PROGRESS`。受阻、暫停、本次單卡或規劃已交付時，分別用 `BLOCKED`、`PAUSED`、`SCOPE_COMPLETE`。若有啟用 Stop hook，把狀態區塊放在回覆最末端，以純文字輸出，第一個欄位為 `STATUS`。其他欄位逐行使用大寫鍵名。下例表示只完成此次授權。
 
-### Initialization Sequence
-```
-1. LOAD references/ai-agent-development-standard-v4.4-integration.md
-2. READ docs/.devteam/status.json and verify standard_version, baseline_digest, Requirement IDs, candidate_revision, and requirement_conformance
-3. IF exists AND exit_signal == false:
-     RESUME from current_step with current_role
-4. ELSE:
-     CREATE docs/.devteam/ directory
-     INITIALIZE status.json with step=1, role="Product Manager", and the v4.4 requirement_contract
-     BEGIN Step 1
-```
-
-### Per-Step Execution
-```
-1. ANNOUNCE current role: "🎭 Acting as: [ROLE]"
-2. LOAD role reference file
-3. EXECUTE step actions
-4. CREATE/UPDATE output documents
-5. UPDATE docs/.devteam/status.json
-6. IF milestone OR blocker:
-     REPORT via mcp_user-web-feed_collect_feedback
-7. IF user responds "continue":
-     PROCEED to next step
-8. ELSE IF user provides specific instruction:
-     FOLLOW instruction and update state
-```
-
-### Completion Sequence
-```
-1. VERIFY all 11 steps complete
-2. VERIFY all tasks in docs/tasks marked done
-3. VERIFY all tests in docs/tests marked PASS
-4. VERIFY no BUG tasks remain
-5. VERIFY all direct/indirect Requirement IDs have independent Conformance PASS
-6. VERIFY reviews, scans, evidence, candidate revision, and baseline digest are consistent
-7. OUTPUT devteam_STATUS block with EXIT_SIGNAL: true
-8. UPDATE status.json with exit_signal: true
-9. ARCHIVE via /opsx:archive
-10. FINAL REPORT via MCP
-```
-
----
-
-## 🚦 Status Output Format
-
-At each milestone, output status in this format:
-
-```
+```text
 ---devteam_STATUS---
-STATUS: IN_PROGRESS | COMPLETE | BLOCKED
-CURRENT_STEP: <number>/11
-CURRENT_ROLE: <role name>
-CURRENT_PHASE: Planning & Design | Implementation & Iteration | Verification & Deployment
-TASKS_COMPLETED_THIS_SESSION: <number>
-FILES_MODIFIED: <number>
-TESTS_STATUS: PASSING | FAILING | NOT_RUN
-STANDARD_VERSION: 4.4.0
-REQUIREMENT_BASELINE_DIGEST: 77478e2a918e6dc7984f79534abcd5415cdbb07bb2c7de2346aceb03e5484f4f
-REQUIREMENT_CONFORMANCE: PASS | FAIL | NOT_RUN
-EXIT_SIGNAL: false | true
-BLOCKED_REASON: <reason if blocked, else null>
-RECOMMENDATION: <one line summary>
+STATUS: SCOPE_COMPLETE
+EXIT_SIGNAL: false
 ---END_devteam_STATUS---
 ```
 
----
+全案沿用[訊號分析](response_analyzer.json)及[雙條件完成判斷](StateTemplate/exit_signals.json)。至少兩項完成指標與明確結束訊號齊備後，核對下列欄位再輸出既有格式。
 
-## ✅ Checklist Before Archiving
+```text
+---devteam_STATUS---
+STATUS: COMPLETE
+STEPS_COMPLETED: 11/11
+TASKS_REMAINING: 0
+TESTS_PASSING: 100%
+REQUIREMENT_BASELINE_DIGEST: 77478e2a918e6dc7984f79534abcd5415cdbb07bb2c7de2346aceb03e5484f4f
+REQUIREMENT_CONFORMANCE: PASS
+EXIT_SIGNAL: true
+---END_devteam_STATUS---
+<promise>devteam_COMPLETE</promise>
+```
 
-- [ ] All 11 steps executed
-- [ ] All `docs/plan` documents complete
-- [ ] All `docs/tasks` marked done
-- [ ] All `docs/tests` marked PASS
-- [ ] No BUG tasks in `docs/tasks`
-- [ ] All 57 Requirement IDs are registered and traceable to evidence
-- [ ] No requirement downgrade, forbidden state, unapproved deviation, or Builder self-approval
-- [ ] Standard version, baseline digest, candidate revision, Review, Scan, Test, Conformance, and deployment evidence agree
-- [ ] E2E tests passed on Stage
-- [ ] `docs/CHANGELOG.md` updated
-- [ ] `/opsx:archive` executed
-- [ ] Final MCP report sent
-- [ ] Circuit breaker state is CLOSED
+須先查核全案的直接及間接 Requirement IDs、來源條件、獨立 Review、Scan、Conformance 與同版實測及部署證據。一次授權完成的多張卡仍可在該授權內依序處理。

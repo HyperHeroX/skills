@@ -47,6 +47,14 @@ function stopLoop(stateFile, systemMessage) {
   process.stdout.write(JSON.stringify({ systemMessage }));
 }
 
+function terminalScopeStatus(message) {
+  const lines = message?.trimEnd().split(/\r?\n/);
+  if (lines?.at(-1) !== '---END_devteam_STATUS---') return null;
+  const start = lines.lastIndexOf('---devteam_STATUS---');
+  if (start < 0) return null;
+  return /^STATUS:[ \t]*(BLOCKED|PAUSED|SCOPE_COMPLETE)[ \t]*$/.exec(lines[start + 1])?.[1] ?? null;
+}
+
 function run() {
   let input;
   try {
@@ -88,8 +96,13 @@ function run() {
 
   const completionPromise = getField('completion_promise');
   const hasPromise = completionPromise !== '' && completionPromise !== 'null';
+  const output = lastAssistantMessage(input, cwd);
+  const scopeStatus = terminalScopeStatus(output);
+  if (scopeStatus) {
+    stopLoop(stateFile, loopName + ' 迴圈已停止（' + scopeStatus + '）');
+    return;
+  }
   if (hasPromise) {
-    const output = lastAssistantMessage(input, cwd);
     if (output === null) return;
 
     const promise = output.match(/<promise>([\s\S]*?)<\/promise>/)?.[1];

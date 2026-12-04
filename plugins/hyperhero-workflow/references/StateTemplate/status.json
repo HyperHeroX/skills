@@ -9,6 +9,10 @@
   "started_at": "2026-01-31T10:00:00Z",
   "last_updated": "2026-01-31T10:00:00Z",
 
+  "execution_scope": null,
+  "scope_status": "IN_PROGRESS",
+  "project_handoff": null,
+
   "requirement_contract": {
     "standard_version": "4.4.0",
     "baseline_digest": "77478e2a918e6dc7984f79534abcd5415cdbb07bb2c7de2346aceb03e5484f4f",
@@ -50,8 +54,8 @@
   },
   
   "phase_mapping": {
-    "1-5": "Planning & Design",
-    "6-8": "Implementation & Iteration",
+    "1-6": "Planning & Design",
+    "7-8": "Implementation & Iteration",
     "9-11": "Verification & Deployment"
   }
 }
