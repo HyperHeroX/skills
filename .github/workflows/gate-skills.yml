@@ -1,0 +1,39 @@
+name: 研發技能發布驗證
+
+on:
+  push:
+    paths:
+      - 'plugins/hyperhero-workflow/skills/system-analysis-doc-set/**'
+      - 'plugins/hyperhero-workflow/skills/intent-driven-dev-plan/**'
+      - 'plugins/hyperhero-workflow/skills/autodev/SKILL.md'
+      - 'plugins/hyperhero-workflow/skills/devteam/SKILL.md'
+      - 'plugins/hyperhero-workflow/references/rd-handoff.md'
+      - 'plugins/hyperhero-workflow/.claude-plugin/plugin.json'
+      - 'test/test_gate_skills.py'
+      - '.github/workflows/gate-skills.yml'
+  pull_request:
+    paths:
+      - 'plugins/hyperhero-workflow/skills/system-analysis-doc-set/**'
+      - 'plugins/hyperhero-workflow/skills/intent-driven-dev-plan/**'
+      - 'plugins/hyperhero-workflow/skills/autodev/SKILL.md'
+      - 'plugins/hyperhero-workflow/skills/devteam/SKILL.md'
+      - 'plugins/hyperhero-workflow/references/rd-handoff.md'
+      - 'plugins/hyperhero-workflow/.claude-plugin/plugin.json'
+      - 'test/test_gate_skills.py'
+      - '.github/workflows/gate-skills.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  installed-skills:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -X utf8 -m unittest discover -s test -p test_gate_skills.py

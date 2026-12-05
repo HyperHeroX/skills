@@ -14,6 +14,8 @@ description: 依專案規格執行開發、審查、測試與交付。適用於�
 - **承接研發案**時，先讀程式庫根目錄的 `INTENT.md` 或等效交接入口，依[研發施工包交接規則](../../references/rd-handoff.md)核對核准版本、施工包、業務需求、契約與本次授權。步驟 1–6 已有的核准成果以原文銜接。若使用者只要求解讀或審查，交付理解、差異與建議即止。
 - **新需求**由 devteam 按實際缺口完成規劃、角色分工、風險與驗收條件。沿用專案技術選型與鎖定版本。技術範例依專案語言選用。[規劃指南](../../references/planning-guide.md)
 
+Gate 3 分析交回[系統分析技能](../system-analysis-doc-set/SKILL.md)的設計與原型；Gate 4 規劃交回[開發計劃技能](../intent-driven-dev-plan/SKILL.md)的施工包與命令。已授權的產品工作依[共用交接格式](../system-analysis-doc-set/references/agent-handoff.md)核對同版本的實際正反例。
+
 ## 2. 依 OpenSpec 進行開發
 
 1. 每張授權的任務卡對應一個 change。先尋找穩定的卡號與既有 change，再依 [OpenSpec 整合方式](../../references/openspec-integration.md)選擇已安裝的技能、CLI 或檔案方式。保留 `new → continue/ff → apply → verify → archive` 生命週期。寫產品程式前須有 active change。

@@ -14,6 +14,8 @@ description: 依研發施工包或新需求組織角色分工、任務與驗收�
 3. **全新需求**依[十一階段工作手冊](../../references/workflow.md)的角色順序蒐集需求與規劃。已有核准成果的階段可逐項引用與核對。保留尚待釐清的部分。舊版一般專案沿用原有任務，不必建立研發目錄。
 4. 在 preflight 記下任務編號、生命週期、風險、直接／間接 Requirement IDs、原文條件、權限與信任邊界、可用模組、設計決策、允許／禁止路徑、測試、審查、掃描、監測與回滾。必要條件無法核實時維持 `blocked`，列出需裁決的事項。
 
+指定 Gate 3 時，依[系統分析技能](../system-analysis-doc-set/SKILL.md)盤點前後端與審查原型。指定 Gate 4 時，依[開發計劃技能](../intent-driven-dev-plan/SKILL.md)凍結垂直施工包。交接時沿用[共用欄位及證據分類](../system-analysis-doc-set/references/agent-handoff.md)，依本次授權停止。
+
 ## Step 0　設定與工作狀態
 
 執行 [devteam-config-sync](../devteam-config-sync/SKILL.md) 核對專案設定。適用的寫入依本卡允許路徑辦理。規劃檢視或唯讀任務可直接使用本技能的規則。依[狀態範本](../../references/StateTemplate/)在允許的工作流程目錄維護 `docs/.devteam/status.json`、`session_history.md`、`progress_tracker.md` 與 `circuit_breaker.json`。若工作必要寫入與授權範圍衝突，先交回差異。

@@ -35,10 +35,10 @@ cp -r skills/plugins/hyperhero-tools ~/.claude/plugins/marketplaces/hyperhero-sk
 cp skills/.claude-plugin/marketplace.json ~/.claude/plugins/marketplaces/hyperhero-skills/
 
 # 3. 建立 cache 目錄
-mkdir -p ~/.claude/plugins/cache/hyperhero-skills/hyperhero-workflow/1.3.2
+mkdir -p ~/.claude/plugins/cache/hyperhero-skills/hyperhero-workflow/1.3.3
 mkdir -p ~/.claude/plugins/cache/hyperhero-skills/hyperhero-tools/1.2.1
-cp -r skills/plugins/hyperhero-workflow/* ~/.claude/plugins/cache/hyperhero-skills/hyperhero-workflow/1.3.2/
-cp -r skills/plugins/hyperhero-workflow/.claude-plugin ~/.claude/plugins/cache/hyperhero-skills/hyperhero-workflow/1.3.2/
+cp -r skills/plugins/hyperhero-workflow/* ~/.claude/plugins/cache/hyperhero-skills/hyperhero-workflow/1.3.3/
+cp -r skills/plugins/hyperhero-workflow/.claude-plugin ~/.claude/plugins/cache/hyperhero-skills/hyperhero-workflow/1.3.3/
 cp -r skills/plugins/hyperhero-tools/* ~/.claude/plugins/cache/hyperhero-skills/hyperhero-tools/1.2.1/
 cp -r skills/plugins/hyperhero-tools/.claude-plugin ~/.claude/plugins/cache/hyperhero-skills/hyperhero-tools/1.2.1/
 
@@ -80,7 +80,8 @@ cp -r skills/plugins/hyperhero-tools/.claude-plugin ~/.claude/plugins/cache/hype
 | **cowork-presentation** | CoWork 企業高階教學與商業簡報製作規範（16px/18px 最小字級、滿版 SVG、防溢出卡片、演講者備忘稿、台灣標準用語） | 製作企業高階簡報、內訓教材、演講投影片、提及 cowork-presentation |
 | **interactive-presentation** | 互動式 HTML 簡報生成（含動畫、流程圖） | 提及簡報、presentation、投影片 |
 | **research-refinement** | Stage-Gate Phase 1 研究細化方法論（文獻評估、E# 證據追溯、審查 findings 銷號） | 執行研發 Phase 1 研究報告、文獻評估、研究重置 |
-| **system-analysis-doc-set** | Stage-Gate Phase 3 系統分析 13 份架構文件集與 ADR 決策規範 | 執行研發 Phase 3 系統分析、重構架構文件 |
+| **system-analysis-doc-set** | Gate 3 意圖、契約、UI 原型、前後端工程清冊及交接檢查器 | 核對系統分析與設計基線 |
+| **intent-driven-dev-plan** | Gate 4 垂直切片、六要素施工包及驗收命令 | 移交產品程式庫與開發工具 |
 | **course-planner** | AI 教學課程一條龍備課與教案規劃（課綱、講稿、簡報、實作教材） | 準備課程、備課、課綱規劃、教學工作坊 |
 | **teaching-evaluator** | AI 教學課程產出品質評估與審查（LO 完整性、四者對齊、時間合理性、事實查核） | 評估教學教材、審查課綱講稿、教學品質確認 |
 | **llm-coworker** | 雙模型實作者與驗證者協同工作流（Implementer / Validator） | 跨模型審查、複雜重構驗證、雙重把關 |
@@ -216,6 +217,7 @@ skills/
 │   │   │   ├── pgvector-rag-blueprint/
 │   │   │   ├── research-refinement/
 │   │   │   ├── system-analysis-doc-set/
+│   │   │   ├── intent-driven-dev-plan/
 │   │   │   ├── teaching-evaluator/
 │   │   │   └── twaa/
 │   │   ├── commands/ (4 commands)
