@@ -21,7 +21,7 @@ class GateSkillsTest(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        cls.installed = Path(temp.name) / "cache" / "workflow"
+        cls.installed = Path(temp.name).resolve() / "cache" / "workflow"
         shutil.copytree(PLUGIN, cls.installed)
         cls.product = Path(temp.name) / "product"
         cls.product.mkdir()
@@ -59,7 +59,8 @@ class GateSkillsTest(unittest.TestCase):
                     url = urlsplit(href)
                     if not url.scheme and url.path:
                         target = (doc.parent / unquote(url.path)).resolve()
-                        self.assertTrue(target.is_relative_to(self.installed) and target.exists(), str(target))
+                        self.assertTrue(target.is_relative_to(self.installed), str(target))
+                        self.assertTrue(target.is_file(), str(target))
         catalog = (self.skill / "references/work-catalog.md").read_text(encoding="utf-8")
         actual = re.findall(r"^\| ((?:UX|BE)-\d\d) ", catalog, re.M)
         self.assertCountEqual(actual, [f"UX-{n:02}" for n in range(1, 8)] +
